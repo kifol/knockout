@@ -1,0 +1,95 @@
+{
+    "intExample": 5,
+    "strExample": "Hello!",
+    "boolExample": [
+        false,
+        false,
+        false,
+        false
+    ],
+    "idSave": 582,
+    "isFirstSession": true,
+    "language": "ru",
+    "feedbackDone": false,
+    "promptDone": false,
+    "money": 2850069070555.3633,
+    "speed": 71.0,
+    "baseSlots": [
+        {
+            "slotIndex": 0,
+            "itemID": "Noobini Pizzanini",
+            "level": 1,
+            "storedMoney": 6053.82542321668
+        },
+        {
+            "slotIndex": 1,
+            "itemID": "Job Job Job Sahur",
+            "level": 21,
+            "storedMoney": 394557099683.2324
+        },
+        {
+            "slotIndex": 2,
+            "itemID": "Job Job Job Sahur",
+            "level": 7,
+            "storedMoney": 17290319709.16923
+        },
+        {
+            "slotIndex": 3,
+            "itemID": "Svinina Bombardino",
+            "level": 10,
+            "storedMoney": 141900.24540416953
+        },
+        {
+            "slotIndex": 4,
+            "itemID": "Fluriflura",
+            "level": 16,
+            "storedMoney": 345141.84603715498
+        },
+        {
+            "slotIndex": 5,
+            "itemID": "Pipi Kiwi",
+            "level": 12,
+            "storedMoney": 459821.89155948869
+        },
+        {
+            "slotIndex": 6,
+            "itemID": "Trippi Troppi",
+            "level": 14,
+            "storedMoney": 631911.7330687615
+        },
+        {
+            "slotIndex": 7,
+            "itemID": "Job Job Job Sahur",
+            "level": 8,
+            "storedMoney": 21745877309.955926
+        },
+        {
+            "slotIndex": 8,
+            "itemID": "Tim Cheese",
+            "level": 20,
+            "storedMoney": 1885276.2026310047
+        },
+        {
+            "slotIndex": 9,
+            "itemID": "Fluriflura",
+            "level": 16,
+            "storedMoney": 605650.7924452066
+        },
+        {
+            "slotIndex": 10,
+            "itemID": "Svinina Bombardino",
+            "level": 24,
+            "storedMoney": 6155680.848219408
+        }
+    ],
+    "rebirths": 11,
+    "baseLevel": 9,
+    "tutorialCompleted": true,
+    "unlockedSkins": [
+        "F2",
+        "M2"
+    ],
+    "currentGenderID": "F1",
+    "currentMatID": "M2",
+    "currentHairID": ""
+}
