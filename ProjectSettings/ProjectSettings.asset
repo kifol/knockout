@@ -833,17 +833,17 @@ PlayerSettings:
   webWasm2023: 0
   webEnableSubmoduleStrippingCompatibility: 0
   scriptingDefineSymbols:
-    Android: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;YandexGamesPlatform_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2
-    LinuxHeadlessSimulation: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;YandexGamesPlatform_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2
-    Nintendo Switch: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;YandexGamesPlatform_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2
-    PS4: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;YandexGamesPlatform_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2
-    PS5: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;YandexGamesPlatform_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2
-    Standalone: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;YandexGamesPlatform_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2
-    WebGL: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;YandexGamesPlatform_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2;MIRROR;MIRROR_89_OR_NEWER;MIRROR_90_OR_NEWER;MIRROR_93_OR_NEWER;MIRROR_96_OR_NEWER;EDGEGAP_PLUGIN_SERVERS
-    Windows Store Apps: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;YandexGamesPlatform_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2
-    XboxOne: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;YandexGamesPlatform_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2
-    iPhone: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;YandexGamesPlatform_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2
-    tvOS: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;YandexGamesPlatform_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2
+    Android: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2
+    LinuxHeadlessSimulation: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2
+    Nintendo Switch: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2
+    PS4: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2
+    PS5: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2
+    Standalone: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2;MIRROR;MIRROR_89_OR_NEWER;MIRROR_90_OR_NEWER;MIRROR_93_OR_NEWER;MIRROR_96_OR_NEWER;EDGEGAP_PLUGIN_SERVERS
+    WebGL: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2;MIRROR;MIRROR_89_OR_NEWER;MIRROR_90_OR_NEWER;MIRROR_93_OR_NEWER;MIRROR_96_OR_NEWER;EDGEGAP_PLUGIN_SERVERS
+    Windows Store Apps: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2
+    XboxOne: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2
+    iPhone: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2
+    tvOS: PLUGIN_YG_2;TMP_YG2;RU_YG2;AutoTranslateLangs_yg;EnvirData_yg;Storage_yg;Authorization_yg;InterstitialAdv_yg;Leaderboards_yg;Localization_yg;RewardedAdv_yg;NJSON_YG2
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend:

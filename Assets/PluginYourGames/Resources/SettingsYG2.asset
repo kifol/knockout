@@ -24,7 +24,7 @@ MonoBehaviour:
     languages:
       ru: 1
       en: 1
-      tr: 0
+      tr: 1
       az: 0
       be: 0
       he: 0
@@ -79,8 +79,7 @@ MonoBehaviour:
       de: []
       hi: []
     fontsTMP:
-      defaultFont:
-      - {fileID: 11400000, guid: a6358192e0db58e4c8e13be0d7c75ebe, type: 2}
+      defaultFont: []
       ru: []
       en: []
       tr: []
@@ -146,7 +145,7 @@ MonoBehaviour:
     enable: 1
     saveScoreAnonymousPlayers: 1
     listLBSim:
-    - technoName: SpeedTop
+    - technoName: test
       entries: '1. Max: 10
 
         2. Masha: 15
@@ -307,9 +306,9 @@ MonoBehaviour:
     saveCloud: 1
     flush: 0
   Basic:
-    platform: {fileID: 11400000, guid: fabe82a4ab034324eb452cc7109f6d19, type: 2}
+    platform: {fileID: 0}
     autoApplySettings: 1
-    autoPauseGame: 0
+    autoPauseGame: 1
     editEventSystem: 1
     autoGRA: 1
     logInEditor: 1
@@ -319,21 +318,21 @@ MonoBehaviour:
     loadSceneIfSDKLate: 0
     loadSceneIndex: 0
     initDelaySimulation: 0
-    buildNumber: 15
+    buildNumber: 0
   Simulation:
     device: 0
     language: ru
     advIntervalSimulation: 60
-    durationAdv: 2
+    durationAdv: 0.5
     loadAdv: 0
     testFailAds: 0
   Templates:
-    logoImageFormat: 1
+    logoImageFormat: 0
     backgroundImgFormat: 0
     gradientBackgroundByLoadGame:
       radial: 0
       angleInclination: 140
-      color1: {r: 0.49056602, g: 0.39335707, b: 0, a: 1}
+      color1: {r: 1, g: 0.831, b: 0.149, a: 1}
       color2: {r: 0.36, g: 0.09, b: 1, a: 1}
     customProgressBar: 1
     progressBarSettigs:
