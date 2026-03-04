@@ -51,11 +51,10 @@ GameObject:
   - component: {fileID: 7220564353960112971}
   - component: {fileID: 7152599457312192491}
   - component: {fileID: 3531645037504329907}
-  - component: {fileID: 9201621673268469172}
   - component: {fileID: -4101860565867864455}
   - component: {fileID: 1732738926289115350}
   - component: {fileID: 3202519718311360052}
-  - component: {fileID: 4162459274006742818}
+  - component: {fileID: 8418016688605308991}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -359,10 +358,10 @@ MonoBehaviour:
   syncRotation: 1
   syncScale: 0
   onlySyncOnChange: 1
-  compressRotation: 1
+  compressRotation: 0
   interpolatePosition: 1
   interpolateRotation: 1
-  interpolateScale: 1
+  interpolateScale: 0
   coordinateSpace: 0
   timelineOffset: 1
   showGizmos: 0
@@ -390,29 +389,6 @@ MonoBehaviour:
   syncInterval: 0
   clientAuthority: 1
   animator: {fileID: 7142300011919167657}
---- !u!136 &9201621673268469172
-CapsuleCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 273853039644572287}
-  m_Material: {fileID: 13400000, guid: 5e36dc5d4b5e510498e441c6fb45b8f8, type: 2}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.3
-  m_Height: 1.8
-  m_Direction: 1
-  m_Center: {x: 0, y: 0.15, z: 0}
 --- !u!114 &-4101860565867864455
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -458,35 +434,35 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
-  maxForce: 20
+  maxSpeed: 100
+  friction: 2
+  bounceForce: 0.8
+  rotationSpeed: 100
   currentLobby: {fileID: 0}
---- !u!54 &4162459274006742818
-Rigidbody:
+  barrierCollider: {fileID: 0}
+--- !u!136 &8418016688605308991
+CapsuleCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 273853039644572287}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0.1
-  m_AngularDamping: 0.5
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 1
-  m_Interpolate: 0
-  m_Constraints: 80
-  m_CollisionDetection: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.19
+  m_Height: 1.67
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.27, z: 0}
 --- !u!1 &403195865967335931
 GameObject:
   m_ObjectHideFlags: 0

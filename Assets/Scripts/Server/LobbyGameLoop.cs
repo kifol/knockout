@@ -71,48 +71,29 @@ public class LobbyGameLoop : NetworkBehaviour
             // 2. ТЕЛЕПОРТ НА АРЕНУ
             TeleportToArena();
 
-            // 3. БОЙ (Цикл раундов)
+            // БОЙ
             for (int i = 0; i < 3; i++)
             {
-                // === ФАЗА 1: ПРИЦЕЛИВАНИЕ ===
+                // ФАЗА 1: ПРИЦЕЛИВАНИЕ
                 currentState = GameState.BattleAim;
                 timer = aimTime;
 
-                // >> ВЫЗЫВАЕМ ЗДЕСЬ: Замораживаем игроков, даем целиться <<
-                SetPhysicsStateForLobby(false);
+                // Говорим всем: "Приготовьтесь!"
+                foreach (var p in playersInLobby) if (p) p.RpcStartAiming();
 
                 while (timer > 0) { yield return new WaitForSeconds(1f); timer--; }
 
-                // === ФАЗА 2: ПОЛЕТ ===
+                // ФАЗА 2: ПОЛЕТ
                 currentState = GameState.BattleMove;
                 timer = moveTime;
 
-                // Сначала пинаем их
-                LaunchPlayers();
-
-                // >> ВЫЗЫВАЕМ ЗДЕСЬ: Размораживаем физику, чтобы они полетели <<
-                SetPhysicsStateForLobby(true);
+                // Говорим всем: "Полетели!"
+                foreach (var p in playersInLobby) if (p) p.RpcLaunch();// RpcLaunch();
 
                 while (timer > 0) { yield return new WaitForSeconds(1f); timer--; }
             }
         }
     }
-
-    // --- Вспомогательные методы ---
-    // --- Вспомогательный метод внутри LobbyGameLoop ---
-    // Он пробегает по всем игрокам в ЭТОЙ комнате и отправляет им команду
-    void SetPhysicsStateForLobby(bool enable)
-    {
-        foreach (var p in playersInLobby)
-        {
-            if (p != null)
-            {
-                // Вызываем RPC метод на клиенте
-                p.RpcSetPhysicsState(enable);
-            }
-        }
-    }
-
 
     void ResetAllToWaiting()
     {
@@ -136,19 +117,4 @@ public class LobbyGameLoop : NetworkBehaviour
         }
     }
 
-    void SetPhysicsState(bool enable)
-    {
-        foreach (var p in playersInLobby)
-        {
-            if (p != null) p.RpcSetPhysicsState(enable);
-        }
-    }
-
-    void LaunchPlayers()
-    {
-        foreach (var p in playersInLobby)
-        {
-            if (p != null) p.RpcApplyLaunchForce();
-        }
-    }
 }

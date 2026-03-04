@@ -24765,9 +24765,9 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
-  lobbyTime: 20
-  aimTime: 5
-  moveTime: 5
+  lobbyTime: 5
+  aimTime: 3
+  moveTime: 10
   waitingSpawnPoint: {fileID: 7688089308693632753}
   arenaCenter: {fileID: 5919225730851421447}
   arenaRadius: 7

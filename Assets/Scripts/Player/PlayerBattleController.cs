@@ -1,119 +1,138 @@
 using UnityEngine;
 using Mirror;
+using UnityEngine.InputSystem;
+using YG;
 
 public class PlayerBattleController : NetworkBehaviour
 {
-    [Header("��������� ���")]
-    public float maxForce = 20f;
+    [Header("Настройки")]
+    public float maxSpeed = 30f;
+    public float friction = 1.5f;
+    public float bounceForce = 0.8f; // 1 = упругий отскок, 0.5 = теряет скорость
+    public float rotationSpeed = 150f;
 
-    // ������
-    private Rigidbody rb;
+    [Header("Ссылки")]
+    public LobbyGameLoop currentLobby;
+
+    // Сюда перетащи Capsule Collider в инспекторе!
+    public CapsuleCollider barrierCollider;
+
     private CharacterController cc;
     private PlayerMovement movementScript;
 
-    // --- ����������� ����� ---
-    // ������ GameManager ������ ������ �� ���� ������� �����
-    public LobbyGameLoop currentLobby;
-
-    // ���������� ������������
-    private Vector3 aimDirection;
+    // Состояние
+    private bool isAiming = false;
+    private bool isSliding = false;
     private float aimPower = 1f;
+    [SyncVar] private Vector3 syncAimDir;
 
-    private CapsuleCollider capsuleCollider;
-
-    [SyncVar]
-    private Vector3 syncAimDir;
+    private Vector3 slideVelocity;
 
     void Start()
     {
-        rb = GetComponent<Rigidbody>();
         cc = GetComponent<CharacterController>();
         movementScript = GetComponent<PlayerMovement>();
-        capsuleCollider = GetComponent<CapsuleCollider>(); // <--- Находим коллайдер
 
-        // Изначально мы в лобби? Тогда выключаем физический коллайдер
-        if (capsuleCollider != null) capsuleCollider.enabled = false;
+        // --- ГЛАВНАЯ МАГИЯ СТОЛКНОВЕНИЙ ---
+        SetupColliders();
+    }
 
+    public override void OnStartClient()
+    {
+        base.OnStartClient();
+        SetupColliders();
+    }
+
+    // Этот метод решает, кто твердый, а кто двигается
+    void SetupColliders()
+    {
+        if (isLocalPlayer)
+        {
+            // Я - Игрок. Мне нужно двигаться.
+            if (cc) cc.enabled = true;
+
+            // Мой барьер мне не нужен (он будет мешать моему контроллеру)
+            if (barrierCollider) barrierCollider.enabled = false;
+        }
+        else
+        {
+            // Это враг. Выключаем ему мозги (CC), чтобы не лагал NetworkTransform.
+            if (cc) cc.enabled = false;
+
+            // Но включаем ему ТЕЛО (Барьер), чтобы я мог в него врезаться!
+            if (barrierCollider) barrierCollider.enabled = true;
+
+            // Выключаем скрипты движения врагу
+            if (movementScript) movementScript.enabled = false;
+        }
     }
 
     void Update()
     {
         if (!isLocalPlayer) return;
 
-        // ���� ������ �� ����� ������ - �������, �� ���� "��������"
-        if (currentLobby == null) return;
+        if (isSliding) HandleSliding();
+        if (isAiming) HandleAiming();
+    }
 
-        // ���������� � ��������� ����� currentLobby
-        if (currentLobby.currentState == GameState.BattleAim)
+    // --- ФИЗИКА ОТСКОКА ---
+    // Этот метод вызывается Unity автоматически, когда CharacterController во что-то врезается
+    void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        // Проверяем, что мы сейчас скользим и удар достаточно сильный
+        if (isSliding && slideVelocity.magnitude > 0.5f)
         {
-            HandleAiming();
+            // hit.normal - это вектор "отражения" от стены/игрока
+            // Проверяем, что мы врезались в стену или игрока (а не в пол)
+            // Если нормаль почти горизонтальная (y близко к 0), значит это стена/игрок
+            if (Mathf.Abs(hit.normal.y) < 0.5f)
+            {
+                // Математика бильярда: Отражаем вектор скорости
+                slideVelocity = Vector3.Reflect(slideVelocity, hit.normal);
+
+                // Теряем немного энергии при ударе (bounciness)
+                slideVelocity *= bounceForce;
+
+                Debug.Log($"БЕМС! Врезались в {hit.gameObject.name}");
+            }
         }
     }
 
-    // --- 1. РЕЖИМ ЛОББИ (Ходим ногами) ---
-    public void SetLobbyMode(Vector3 respawnPos)
+    void HandleSliding()
     {
-        // Сначала выключаем физику
-        if (rb != null) rb.isKinematic = true;
-        if (capsuleCollider != null) capsuleCollider.enabled = false; // <--- Выкл коллайдер
-
-        // Телепортируем (обязательно выключаем CC перед телепортом)
-        if (cc != null) cc.enabled = false;
-        transform.position = respawnPos;
-        transform.rotation = Quaternion.identity;
-
-        // Включаем управление лобби
-        if (movementScript != null) movementScript.enabled = true;
-        if (cc != null) cc.enabled = true; // <--- Вкл CC, он держит нас на полу
-    }
-
-    // --- 2. РЕЖИМ АРЕНЫ (Физика) ---
-    public void SetPhysicsState(bool enableMove)
-    {
-        // 1. Всегда выключаем обычную ходьбу в бою
-        if (movementScript != null) movementScript.enabled = false;
-
-        // 2. Всегда выключаем CharacterController (он мешает физике)
-        if (cc != null) cc.enabled = false;
-
-        // 3. Включаем КОЛЛАЙДЕР (чтобы не провалиться сквозь пол!)
-        if (capsuleCollider != null) capsuleCollider.enabled = true;
-
-        if (enableMove)
+        if (slideVelocity.magnitude > 0.1f)
         {
-            // --- ФАЗА ПОЛЕТА ---
-            if (rb != null)
-            {
-                rb.isKinematic = false; // Включаем гравитацию и физику
-                rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
-            }
+            cc.Move(slideVelocity * Time.deltaTime);
+            cc.Move(Vector3.down * 10f * Time.deltaTime); // Гравитация
+            slideVelocity = Vector3.Lerp(slideVelocity, Vector3.zero, friction * Time.deltaTime);
         }
         else
         {
-            // --- ФАЗА ПРИЦЕЛИВАНИЯ ---
-            if (rb != null)
-            {
-                rb.isKinematic = true; // Замораживаем физику, чтобы не падать и не двигаться
-                rb.linearVelocity = Vector3.zero; // Сбрасываем скорость
-            }
+            slideVelocity = Vector3.zero;
         }
     }
 
-
-
     void HandleAiming()
     {
-        float rotate = Input.GetAxis("Horizontal") * 100f * Time.deltaTime;
-        transform.Rotate(0, rotate, 0);
-        aimDirection = transform.forward;
+        float inputX = 0; float inputY = 0;
 
-        float powerInput = Input.GetAxis("Vertical") * 5f * Time.deltaTime;
-        aimPower = Mathf.Clamp(aimPower + powerInput, 1f, 10f);
-
-        if (isLocalPlayer)
+        if (YG2.envir.isMobile && MobileInputController.Instance != null)
         {
-            CmdUpdateAim(aimDirection, aimPower);
+            inputX = MobileInputController.Instance.moveInput.x;
+            inputY = MobileInputController.Instance.moveInput.y;
         }
+        else if (Keyboard.current != null)
+        {
+            if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) inputX = -1;
+            if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) inputX = 1;
+            if (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed) inputY = 1;
+            if (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed) inputY = -1;
+        }
+
+        transform.Rotate(0, inputX * rotationSpeed * Time.deltaTime, 0);
+        aimPower = Mathf.Clamp(aimPower + (inputY * 5f * Time.deltaTime), 1f, 10f);
+
+        if (isLocalPlayer) CmdUpdateAim(transform.forward, aimPower);
     }
 
     [Command]
@@ -123,60 +142,69 @@ public class PlayerBattleController : NetworkBehaviour
         aimPower = power;
     }
 
-    public void ApplyLaunchForce()
+    // --- RPC ---
+
+    [ClientRpc]
+    public void RpcStartAiming()
     {
-        if (isLocalPlayer)
-        {
-            float finalForce = (aimPower / 10f) * maxForce;
-            if (rb != null) rb.AddForce(syncAimDir * finalForce, ForceMode.Impulse);
-        }
+        isSliding = false;
+        slideVelocity = Vector3.zero;
+
+        if (movementScript) movementScript.enabled = false;
+
+        // Обновляем состояние коллайдеров
+        SetupColliders();
+
+        if (isLocalPlayer) isAiming = true;
     }
 
-    // --- RPC ������ (���������� �� LobbyGameLoop) ---
+    [ClientRpc]
+    public void RpcLaunch()
+    {
+        if (!isLocalPlayer) return;
+
+        isAiming = false;
+        isSliding = true;
+
+        if (movementScript) movementScript.enabled = false;
+        if (cc) cc.enabled = true;
+
+        // Если barrierCollider включен на мне - выключаем, он мешает CC
+        if (barrierCollider) barrierCollider.enabled = false;
+
+        float speed = (aimPower / 10f) * maxSpeed;
+        Vector3 dir = syncAimDir == Vector3.zero ? transform.forward : syncAimDir;
+
+        slideVelocity = dir * speed;
+    }
+
+    // --- Телепорты ---
+    [Server] public void ServerTeleport(Vector3 pos) { RpcTeleport(pos); }
+
+    [ClientRpc]
+    public void RpcTeleport(Vector3 pos)
+    {
+        if (cc) cc.enabled = false;
+        transform.position = pos;
+
+        // Возвращаем настройки
+        SetupColliders();
+    }
 
     [ClientRpc]
     public void RpcSetLobbyMode(Vector3 pos)
     {
-        SetLobbyMode(pos);
-    }
+        isAiming = false;
+        isSliding = false;
 
-    [ClientRpc]
-    public void RpcSetPhysicsState(bool enableMove)
-    {
-        SetPhysicsState(enableMove);
-
-    }
-
-    [ClientRpc]
-    public void RpcApplyLaunchForce()
-    {
-        ApplyLaunchForce();
-    }
-
-    // --- ������ ������������ ---
-
-    // 1. ���� ����� �������� LobbyGameLoop �� �������
-    [Server]
-    public void ServerTeleport(Vector3 pos)
-    {
-        // ������ ������� ���� ��������: "����������� ����� ������ ����"
-        RpcTeleport(pos);
-    }
-
-    // 2. ���� ����� ����������� �� ��������
-    [ClientRpc]
-    public void RpcTeleport(Vector3 pos)
-    {
-        // ��������� ������, ����� ��� �� ������ ������������
-        if (cc != null) cc.enabled = false;
-        if (rb != null) rb.isKinematic = true;
-
-        // ����������
+        if (cc) cc.enabled = false;
         transform.position = pos;
-        transform.rotation = Quaternion.identity;
 
-        // ����������: �� �� �������� CC ������� �����, 
-        // ������ ��� ������ ����� ��������� �� ����� ���������� ���� ������������ (��� ��������� ������).
+        SetupColliders();
+
+        if (isLocalPlayer)
+        {
+            if (movementScript) movementScript.enabled = true;
+        }
     }
-
 }
