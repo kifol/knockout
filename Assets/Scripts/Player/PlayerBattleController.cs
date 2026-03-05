@@ -8,13 +8,16 @@ public class PlayerBattleController : NetworkBehaviour
     [Header("Настройки")]
     public float maxSpeed = 30f;
     public float friction = 1.5f;
-    public float bounceForce = 0.8f; // 1 = упругий отскок, 0.5 = теряет скорость
     public float rotationSpeed = 150f;
 
-    [Header("Ссылки")]
-    public LobbyGameLoop currentLobby;
+    [Header("Физика удара")]
+    public float hitTransferPower = 0.8f; // Сколько силы передается жертве (0.8 = 80%)
+    public float hitBounceSelf = 0.5f;    // Насколько сильно отскакиваю я сам
+    public float hitCooldown = 0.2f;      // Задержка между ударами (чтобы не спамить сеть)
 
-    // Сюда перетащи Capsule Collider в инспекторе!
+    [Header("Ссылки")]
+    [SyncVar]
+    public LobbyGameLoop currentLobby;
     public CapsuleCollider barrierCollider;
 
     private CharacterController cc;
@@ -27,13 +30,18 @@ public class PlayerBattleController : NetworkBehaviour
     [SyncVar] private Vector3 syncAimDir;
 
     private Vector3 slideVelocity;
+    private float lastHitTime; // Таймер для кулдауна ударов
+
+    [Header("UI")]
+    public GameObject hudPrefab; // Сюда перетащи префаб PlayerHUD
+    private PlayerHUD myHUD;     // Ссылка на созданный интерфейс
+    private bool isEliminated = false;
+
 
     void Start()
     {
         cc = GetComponent<CharacterController>();
         movementScript = GetComponent<PlayerMovement>();
-
-        // --- ГЛАВНАЯ МАГИЯ СТОЛКНОВЕНИЙ ---
         SetupColliders();
     }
 
@@ -43,26 +51,17 @@ public class PlayerBattleController : NetworkBehaviour
         SetupColliders();
     }
 
-    // Этот метод решает, кто твердый, а кто двигается
     void SetupColliders()
     {
         if (isLocalPlayer)
         {
-            // Я - Игрок. Мне нужно двигаться.
             if (cc) cc.enabled = true;
-
-            // Мой барьер мне не нужен (он будет мешать моему контроллеру)
             if (barrierCollider) barrierCollider.enabled = false;
         }
         else
         {
-            // Это враг. Выключаем ему мозги (CC), чтобы не лагал NetworkTransform.
             if (cc) cc.enabled = false;
-
-            // Но включаем ему ТЕЛО (Барьер), чтобы я мог в него врезаться!
             if (barrierCollider) barrierCollider.enabled = true;
-
-            // Выключаем скрипты движения врагу
             if (movementScript) movementScript.enabled = false;
         }
     }
@@ -72,32 +71,14 @@ public class PlayerBattleController : NetworkBehaviour
         if (!isLocalPlayer) return;
 
         if (isSliding) HandleSliding();
+
+        // Обновляем текст статуса каждый кадр (или можно через события, но так проще)
+        UpdateStatusUI();
+
         if (isAiming) HandleAiming();
     }
 
-    // --- ФИЗИКА ОТСКОКА ---
-    // Этот метод вызывается Unity автоматически, когда CharacterController во что-то врезается
-    void OnControllerColliderHit(ControllerColliderHit hit)
-    {
-        // Проверяем, что мы сейчас скользим и удар достаточно сильный
-        if (isSliding && slideVelocity.magnitude > 0.5f)
-        {
-            // hit.normal - это вектор "отражения" от стены/игрока
-            // Проверяем, что мы врезались в стену или игрока (а не в пол)
-            // Если нормаль почти горизонтальная (y близко к 0), значит это стена/игрок
-            if (Mathf.Abs(hit.normal.y) < 0.5f)
-            {
-                // Математика бильярда: Отражаем вектор скорости
-                slideVelocity = Vector3.Reflect(slideVelocity, hit.normal);
-
-                // Теряем немного энергии при ударе (bounciness)
-                slideVelocity *= bounceForce;
-
-                Debug.Log($"БЕМС! Врезались в {hit.gameObject.name}");
-            }
-        }
-    }
-
+    // --- ФИЗИКА СКОЛЬЖЕНИЯ ---
     void HandleSliding()
     {
         if (slideVelocity.magnitude > 0.1f)
@@ -112,27 +93,187 @@ public class PlayerBattleController : NetworkBehaviour
         }
     }
 
+    public override void OnStartLocalPlayer()
+    {
+        // Создаем UI только для себя
+        if (hudPrefab != null)
+        {
+            GameObject uiObj = Instantiate(hudPrefab);
+            myHUD = uiObj.GetComponent<PlayerHUD>();
+
+            // Сразу скрываем, пока не начался режим прицеливания
+            myHUD.SetVisible(false);
+        }
+
+        // ... остальной код (загрузка скина и т.д.) ...
+    }
+
+    // Важно: Удаляем UI, если игрок уничтожен
+    void OnDestroy()
+    {
+        if (myHUD != null) Destroy(myHUD.gameObject);
+
+        // ... удаление из лобби ...
+    }
+
+
+
+    // --- ГЛАВНАЯ ЛОГИКА СТОЛКНОВЕНИЙ ---
+    void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        // Проверяем, что мы скользим, удар сильный и прошло время с прошлого удара
+        if (isSliding && slideVelocity.magnitude > 2f && Time.time > lastHitTime + hitCooldown)
+        {
+            // Проверяем, врезались ли мы в ДРУГОГО ИГРОКА
+            // (Ищем NetworkIdentity на том, в кого врезались)
+            NetworkIdentity victimIdentity = hit.gameObject.GetComponent<NetworkIdentity>();
+
+            if (victimIdentity != null)
+            {
+                // ЭТО ИГРОК!
+                lastHitTime = Time.time;
+                HandlePlayerCollision(hit, victimIdentity);
+
+                // --- ДОБАВЛЕНО: МГНОВЕННЫЙ ВИЗУАЛЬНЫЙ ЭФФЕКТ ---
+                // Мы не можем использовать CharacterController, так как он выключен у врага.
+                // Поэтому двигаем его Transform напрямую.
+
+                // Рассчитываем вектор небольшого визуального отскока
+                Vector3 visualPush = slideVelocity.normalized * 0.2f; // 0.2 метра достаточно для эффекта удара
+
+                // Просто прибавляем к позиции
+                hit.gameObject.transform.position += visualPush;
+
+            }
+            // Иначе это СТЕНА
+            else if (Mathf.Abs(hit.normal.y) < 0.5f) // Если это не пол
+            {
+                // От стены просто отскакиваем
+                slideVelocity = Vector3.Reflect(slideVelocity, hit.normal) * 0.8f;
+            }
+        }
+    }
+
+    void HandlePlayerCollision(ControllerColliderHit hit, NetworkIdentity victim)
+    {
+        // 1. Рассчитываем вектор удара
+        // Вектор от меня к жертве (направление толчка)
+        Vector3 pushDirection = slideVelocity.normalized;
+
+        // Сила моего удара
+        float myImpactSpeed = slideVelocity.magnitude;
+
+        // 2. ВЛИЯНИЕ НА ЖЕРТВУ (СЕТЬ)
+        // Какую скорость мы передадим жертве?
+        Vector3 forceToVictim = pushDirection * (myImpactSpeed * hitTransferPower);
+
+        // Отправляем команду на сервер: "Пни этого игрока!"
+        CmdPushPlayer(victim, forceToVictim);
+
+        // 3. ВЛИЯНИЕ НА МЕНЯ (ЛОКАЛЬНО)
+        // Я должен потерять скорость (передача энергии) и немного отскочить
+
+        // Остаток моей скорости после передачи энергии
+        float remainingSpeed = myImpactSpeed * (1f - hitTransferPower);
+
+        // Отражаем остаток скорости от нормали удара (чтобы не пролететь сквозь)
+        // hit.normal смотрит ОТ жертвы НА меня
+        Vector3 bounceDirection = Vector3.Reflect(pushDirection, hit.normal);
+
+        // Применяем новую скорость
+        slideVelocity = bounceDirection * remainingSpeed * hitBounceSelf;
+
+        Debug.Log($"УДАР! Передал {forceToVictim.magnitude} силы, осталось {slideVelocity.magnitude}");
+    }
+
+    // --- СЕТЕВАЯ МАГИЯ ---
+
+    // Добавь channel = Channels.Unreliable
+    [Command(channel = Channels.Unreliable)]
+    void CmdPushPlayer(NetworkIdentity victim, Vector3 force)
+    {
+        // Сервер получил просьбу пнуть игрока.
+        // Теперь сервер должен найти этого игрока и сказать ЕГО клиенту применить силу.
+
+        // TargetRpc работает только если вызвать его на объекте жертвы
+        // Нам нужно найти компонент PlayerBattleController на жертве
+        PlayerBattleController victimScript = victim.GetComponent<PlayerBattleController>();
+
+        if (victimScript != null)
+        {
+            // Отправляем личное сообщение жертве
+            victimScript.TargetAddForce(victim.connectionToClient, force);
+        }
+    }
+
+    // Здесь тоже Unreliable
+    [TargetRpc(channel = Channels.Unreliable)]
+    public void TargetAddForce(NetworkConnection target, Vector3 force)
+    {
+        // ЭТОТ КОД ВЫПОЛНЯЕТСЯ НА КОМПЬЮТЕРЕ ЖЕРТВЫ
+        // Жертва была спокойна, и тут ей прилетает пинок из сети
+
+        Debug.Log("МЕНЯ ПНУЛИ!");
+
+        // Если жертва стояла - она начнет двигаться.
+        // Если двигалась - вектор удара сложится с её движением (реалистичная физика!)
+        slideVelocity += force;
+
+        // Включаем флаг скольжения, если он был выключен (на всякий случай)
+        isSliding = true;
+    }
+
+    // --- ОСТАЛЬНЫЕ МЕТОДЫ (Aiming, RPCs...) ---
+
     void HandleAiming()
     {
-        float inputX = 0; float inputY = 0;
+        float inputX = 0;
+        float inputY = 0;
 
+        // 1. ПОЛУЧАЕМ ВВОД (МОБИЛКА)
         if (YG2.envir.isMobile && MobileInputController.Instance != null)
         {
             inputX = MobileInputController.Instance.moveInput.x;
             inputY = MobileInputController.Instance.moveInput.y;
         }
+        // 2. ПОЛУЧАЕМ ВВОД (ПК - NEW INPUT SYSTEM)
         else if (Keyboard.current != null)
         {
+            // Вращение (A/D или Стрелки)
             if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) inputX = -1;
             if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) inputX = 1;
-            if (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed) inputY = 1;
-            if (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed) inputY = -1;
+
+            // Сила (Q/E или Стрелки)
+            if (Keyboard.current.eKey.isPressed || Keyboard.current.upArrowKey.isPressed) inputY = 1;
+            if (Keyboard.current.qKey.isPressed || Keyboard.current.downArrowKey.isPressed) inputY = -1;
         }
 
-        transform.Rotate(0, inputX * rotationSpeed * Time.deltaTime, 0);
-        aimPower = Mathf.Clamp(aimPower + (inputY * 5f * Time.deltaTime), 1f, 10f);
+        // 3. ПРИМЕНЯЕМ ВРАЩЕНИЕ
+        float rot = inputX * rotationSpeed * Time.deltaTime;
+        transform.Rotate(0, rot, 0);
 
-        if (isLocalPlayer) CmdUpdateAim(transform.forward, aimPower);
+        // 4. ПРИМЕНЯЕМ СИЛУ (Двигаем ползунок)
+        // inputY = 1 (увеличить), -1 (уменьшить)
+        float powerChange = inputY * 5f * Time.deltaTime;
+        aimPower = Mathf.Clamp(aimPower + powerChange, 1f, 10f);
+
+        // --- ОБНОВЛЕНИЕ UI ---
+        // Если у нас создан HUD, передаем туда новое значение
+        if (myHUD != null)
+        {
+            myHUD.UpdatePower(aimPower); // Обновляем ползунок
+
+            // Если ползунок скрыт (баг старта), принудительно показываем
+            myHUD.SetVisible(true);
+        }
+
+        // 5. ОТПРАВЛЯЕМ НА СЕРВЕР
+        if (isLocalPlayer)
+        {
+            CmdUpdateAim(transform.forward, aimPower);
+        }
+
+
     }
 
     [Command]
@@ -142,20 +283,23 @@ public class PlayerBattleController : NetworkBehaviour
         aimPower = power;
     }
 
-    // --- RPC ---
-
     [ClientRpc]
     public void RpcStartAiming()
     {
         isSliding = false;
         slideVelocity = Vector3.zero;
-
         if (movementScript) movementScript.enabled = false;
 
-        // Обновляем состояние коллайдеров
-        SetupColliders();
+        SetupColliders(); // Обновляем состояние
 
         if (isLocalPlayer) isAiming = true;
+
+        if (isLocalPlayer && myHUD != null)
+        {
+            myHUD.SetVisible(true); // ПОКАЗЫВАЕМ ПОЛЗУНОК
+            myHUD.UpdatePower(aimPower); // Сразу ставим текущее значение
+        }
+
     }
 
     [ClientRpc]
@@ -168,17 +312,20 @@ public class PlayerBattleController : NetworkBehaviour
 
         if (movementScript) movementScript.enabled = false;
         if (cc) cc.enabled = true;
-
-        // Если barrierCollider включен на мне - выключаем, он мешает CC
         if (barrierCollider) barrierCollider.enabled = false;
 
         float speed = (aimPower / 10f) * maxSpeed;
         Vector3 dir = syncAimDir == Vector3.zero ? transform.forward : syncAimDir;
 
         slideVelocity = dir * speed;
+
+        if (isLocalPlayer && myHUD != null)
+        {
+            myHUD.SetVisible(false); // СКРЫВАЕМ ПОЛЗУНОК
+        }
+
     }
 
-    // --- Телепорты ---
     [Server] public void ServerTeleport(Vector3 pos) { RpcTeleport(pos); }
 
     [ClientRpc]
@@ -186,8 +333,6 @@ public class PlayerBattleController : NetworkBehaviour
     {
         if (cc) cc.enabled = false;
         transform.position = pos;
-
-        // Возвращаем настройки
         SetupColliders();
     }
 
@@ -196,15 +341,86 @@ public class PlayerBattleController : NetworkBehaviour
     {
         isAiming = false;
         isSliding = false;
-
         if (cc) cc.enabled = false;
         transform.position = pos;
-
         SetupColliders();
 
         if (isLocalPlayer)
         {
             if (movementScript) movementScript.enabled = true;
+            if (cc) cc.enabled = true;
         }
+
+        if (isLocalPlayer && myHUD != null)
+        {
+            myHUD.SetVisible(false); // Убеждаемся, что в лобби его нет
+        }
+
+        // --- НОВАЯ ЛОГИКА СТАТУСА ---
+        if (currentLobby != null)
+        {
+            // Если меня вернули на спавн, А игра всё еще идет (BattleAim или BattleMove)
+            // Значит, я упал и умер.
+            if (currentLobby.currentState != GameState.Lobby)
+            {
+                isEliminated = true;
+            }
+            // Если сейчас состояние Lobby, значит isEliminated сбросится само в Update
+        }
+
+
+    }
+
+    // --- НОВЫЙ МЕТОД: Логика текста ---
+    void UpdateStatusUI()
+    {
+        // 1. Проверка на наличие ссылок
+        if (myHUD == null) return;
+
+        if (currentLobby == null)
+        {
+            myHUD.UpdateStatusText("ЗАГРУЗКА...");
+            return;
+        }
+
+        // 2. САМЫЙ ГЛАВНЫЙ ПРИОРИТЕТ: ЛОББИ
+        // Если сервер говорит, что сейчас перерыв — мы показываем таймер, даже если игрок "мертв"
+        if (currentLobby.currentState == GameState.Lobby)
+        {
+            // Сбрасываем флаг проигрыша (так как скоро новая игра)
+            isEliminated = false;
+
+            // Красиво форматируем время (без дробей)
+            int time = Mathf.CeilToInt(currentLobby.timer);
+            myHUD.UpdateStatusText($"ОЖИДАНИЕ: {time}");
+
+            // Прячем ползунок силы в лобби
+            if (myHUD.powerSlider) myHUD.powerSlider.gameObject.SetActive(false);
+
+            return; // ВАЖНО: Выходим из метода, чтобы код ниже не сработал
+        }
+
+        // 3. Если игра началась, проверяем: "Я проиграл?"
+        if (isEliminated)
+        {
+            myHUD.UpdateStatusText("ВЫ УПАЛИ!");
+            if (myHUD.powerSlider) myHUD.powerSlider.gameObject.SetActive(false);
+            return; // Выходим
+        }
+
+        // 4. Если я жив и игра идет
+        if (currentLobby.currentState == GameState.BattleAim)
+        {
+            int time = Mathf.CeilToInt(currentLobby.timer);
+            myHUD.UpdateStatusText($"ПРИЦЕЛ: {time}");
+            if (myHUD.powerSlider) myHUD.powerSlider.gameObject.SetActive(true);
+        }
+        else if (currentLobby.currentState == GameState.BattleMove)
+        {
+            int time = Mathf.CeilToInt(currentLobby.timer);
+            myHUD.UpdateStatusText($"БОЙ: {time}");
+            if (myHUD.powerSlider) myHUD.powerSlider.gameObject.SetActive(false);
+        }
+
     }
 }

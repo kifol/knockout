@@ -6943,6 +6943,7 @@ GameObject:
   - component: {fileID: 7655814470591437489}
   - component: {fileID: 8205257133266976275}
   - component: {fileID: 3668245912932015750}
+  - component: {fileID: 7721538144052450198}
   m_Layer: 0
   m_Name: ArenaKillZone
   m_TagString: Untagged
@@ -6959,7 +6960,7 @@ Transform:
   m_GameObject: {fileID: 2922487846401181156}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.7211399, y: -5.271801, z: -17.030003}
+  m_LocalPosition: {x: 0.7211399, y: -12.03, z: -17.030003}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7300,6 +7301,28 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
+  showDebug: 1
+--- !u!65 &7721538144052450198
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2922487846401181156}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 70, y: 10, z: 70}
+  m_Center: {x: 0, y: 1.03, z: 0}
 --- !u!1 &2938844152539452106
 GameObject:
   m_ObjectHideFlags: 0
@@ -24766,7 +24789,7 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   lobbyTime: 5
-  aimTime: 3
+  aimTime: 10
   moveTime: 10
   waitingSpawnPoint: {fileID: 7688089308693632753}
   arenaCenter: {fileID: 5919225730851421447}

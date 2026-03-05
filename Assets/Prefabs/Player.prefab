@@ -55,6 +55,7 @@ GameObject:
   - component: {fileID: 1732738926289115350}
   - component: {fileID: 3202519718311360052}
   - component: {fileID: 8418016688605308991}
+  - component: {fileID: 2366127807578493232}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -434,12 +435,15 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
-  maxSpeed: 100
-  friction: 2
-  bounceForce: 0.8
+  maxSpeed: 30
+  friction: 1.5
   rotationSpeed: 100
+  hitTransferPower: 0.8
+  hitBounceSelf: 0.5
+  hitCooldown: 0.2
   currentLobby: {fileID: 0}
   barrierCollider: {fileID: 0}
+  hudPrefab: {fileID: 6629490988683899516, guid: 04c21748a9789294e870eaf65a45f366, type: 3}
 --- !u!136 &8418016688605308991
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -459,10 +463,37 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.19
+  m_Radius: 0.37
   m_Height: 1.67
   m_Direction: 1
   m_Center: {x: 0, y: 0.27, z: 0}
+--- !u!54 &2366127807578493232
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 273853039644572287}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &403195865967335931
 GameObject:
   m_ObjectHideFlags: 0

@@ -66,7 +66,12 @@ public class LobbyGameLoop : NetworkBehaviour
             timer = lobbyTime;
             ResetAllToWaiting(); // Вернуть всех на базу
 
-            while (timer > 0) { yield return new WaitForSeconds(1f); timer--; }
+            while (timer > 0)
+            {
+                yield return new WaitForSeconds(1f);
+                timer--; // <-- Уменьшается ли таймер здесь?
+            }
+
 
             // 2. ТЕЛЕПОРТ НА АРЕНУ
             TeleportToArena();
